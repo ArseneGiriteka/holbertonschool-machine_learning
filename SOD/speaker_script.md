@@ -5,42 +5,42 @@ The same text is in the speaker notes of each slide.
 
 | # | Slide | Time |
 |---|-------|------|
-| 1 | Cover | 0:00–0:10 |
-| 2 | Hook (clip) | 0:10–0:30 |
-| 3 | Stop 1 · Input | 0:30–1:10 |
-| 4 | Stop 2 · Network | 1:10–2:00 |
-| 5 | Stop 3 · Engine | 2:00–2:50 |
-| 6 | Stop 4 · AI | 2:50–3:35 |
-| 7 | Stop 5 · Data (live demo) | 3:35–4:30 |
-| 8 | Close | 4:30–5:00 |
+| 1 | Cover | 0:00–0:20 |
+| 2 | Hook (clip) | 0:20–0:47 |
+| 3 | Stop 1 · Input | 0:47–1:23 |
+| 4 | Stop 2 · Network | 1:23–2:05 |
+| 5 | Stop 3 · Engine | 2:05–2:47 |
+| 6 | Stop 4 · AI | 2:47–3:21 |
+| 7 | Stop 5 · Data (live demo) | 3:21–4:25 |
+| 8 | Close | 4:25–5:00 |
 
 ---
 
-**1. Cover (0:00–0:10)**
+**1. Cover (0:00–0:20)**
 Hi, I'm Arsène. Everyone in this room has pressed Shoot in FC thousands of times. Today I want to show you what actually happens in the tenth of a second after you press it.
 
-**2. Hook (0:10–0:30)**
+**2. Hook (0:20–0:47)**
 *[Click the clip to play it (about 8 seconds). Click again to pause it around the 3-second mark, just after the ball leaves the boot.]*
 Right here, between my thumb pressing the button and the ball leaving the boot, the game did five different jobs. Let's follow that one button press through all five.
 
-**3. Input (0:30–1:10)**
+**3. Input (0:47–1:23)**
 Stop one: your controller. The game runs at 60 frames per second. That means every 16.7 milliseconds it has to read your input, move all 22 players and the ball one step forward, and draw a new image. When people complain about "input lag", they mean how many of those frames pass before your button press shows on screen. Even a few frames is something good players can feel.
 
-**4. Network (1:10–2:00)**
+**4. Network (1:23–2:05)**
 Stop two: online. In an online match your shot has to travel to a server and on to your opponent, and that takes tens of milliseconds each way. If the game waited for the answer, everything would feel slow. So your console predicts: it shows your shot immediately. Then the server, which has the final say, checks what really happened. When they disagree, the game corrects itself, and that's the moment you swear the ball was in. It isn't scripting. It's latency.
 
-**5. Engine (2:00–2:50)**
+**5. Engine (2:05–2:47)**
 Stop three: the engine. FC runs on Frostbite, EA's own engine, which the series has used since FIFA 17. Two things happen here. Physics: the ball's speed, spin and bounce are recalculated every frame. Animation: players don't just replay one fixed clip. With HyperMotion, its animation technology since FIFA 22, EA captures how real footballers move and uses machine learning to choose and blend the animation that fits the exact situation. That's why the same shot never looks exactly the same twice.
 
-**6. AI (2:50–3:35)**
+**6. AI (2:47–3:21)**
 Stop four: the AI. The keeper and the defenders run a loop, over and over. Perceive: where's the ball, where are the attackers? Decide: dive, step out, or stay? Act: play the matching animation. And in FC 27, EA turned this loop down for defenders: in Competitive gameplay, AI-controlled defenders make fewer automatic tackles, so the defender you control has to do more of the work.
 
-**7. Data, live demo (3:35–4:30)**
+**7. Data, live demo (3:21–4:25)**
 Stop five: data. Every decision we just saw depends on player ratings: thousands of players, each with dozens of stats. So I asked: can a simple model guess a player's overall rating from six main stats?
 *[Run `python3 rating_demo.py data/players.csv`. It takes about 5 seconds. The next slide is the backup screenshot: skip it if the demo worked, show it if it failed.]*
 A plain linear regression gets within about 2.8 points on average, on players it never saw during training. The stat with the biggest weight is dribbling, and pace barely matters once you know the others. But look at the stars: Ronaldo is a 90 in the game and the model says 78. That's because a rating depends on position, and six numbers can't see that. So ratings are close to a formula, just not a single one.
 
-**8. Close (4:30–5:00)**
+**8. Close (4:25–5:00)**
 So in one tenth of a second: input, network, engine, AI and data. Next time you lose to a last-minute goal, blame latency, not the ref. Thanks! Any questions?
 
 ---
