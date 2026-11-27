@@ -30,10 +30,10 @@ Stop one: your controller. The game runs at 60 frames per second. That means eve
 Stop two: online. In an online match your shot has to travel to a server and on to your opponent, and that takes tens of milliseconds each way. If the game waited for the answer, everything would feel slow. So your console predicts: it shows your shot immediately. Then the server, which has the final say, checks what really happened. When they disagree, the game corrects itself, and that's the moment you swear the ball was in. It isn't scripting. It's latency.
 
 **5. Engine (2:00–2:50)**
-Stop three: the engine. FC runs on Frostbite, EA's own engine, which the series has used since FIFA 17. Two things happen here. Physics: the ball's speed, spin and bounce are recalculated every frame. Animation: players don't just replay one fixed clip. With HyperMotion, EA captures how real footballers move and uses machine learning to choose and blend the animation that fits the exact situation. That's why the same shot never looks exactly the same twice.
+Stop three: the engine. FC runs on Frostbite, EA's own engine, which the series has used since FIFA 17. Two things happen here. Physics: the ball's speed, spin and bounce are recalculated every frame. Animation: players don't just replay one fixed clip. With HyperMotion, its animation technology since FIFA 22, EA captures how real footballers move and uses machine learning to choose and blend the animation that fits the exact situation. That's why the same shot never looks exactly the same twice.
 
 **6. AI (2:50–3:35)**
-Stop four: the AI. The keeper and the defenders run a loop, over and over. Perceive: where's the ball, where are the attackers? Decide: dive, step out, or stay? Act: play the matching animation. The difficulty level roughly changes how fast and how accurately that loop runs: harder settings react faster and make fewer mistakes.
+Stop four: the AI. The keeper and the defenders run a loop, over and over. Perceive: where's the ball, where are the attackers? Decide: dive, step out, or stay? Act: play the matching animation. And in FC 27, EA turned this loop down for defenders: in Competitive gameplay, AI-controlled defenders make fewer automatic tackles, so the defender you control has to do more of the work.
 
 **7. Data, live demo (3:35–4:30)**
 Stop five: data. Every decision we just saw depends on player ratings: thousands of players, each with dozens of stats. So I asked: can a simple model guess a player's overall rating from six main stats?
@@ -51,7 +51,7 @@ So in one tenth of a second: input, network, engine, AI and data. Next time you 
 - [x] Real demo numbers are in slide 7 and in the script above (±2.8 points, R² 0.74, dribbling has the biggest weight).
 - [x] Backup screenshot of the demo output: `media/demo_output.png`. Show it if the live run fails.
 - [x] Goal clip is on slide 2 (cropped to the TV, converted to H.264; backup copy in `media/goal.mp4`). It starts on a click and plays muted.
-- [ ] Check FC 27 feature names against EA's official Pitch Notes. The script only uses facts that have held across the series (Frostbite, HyperMotion).
+- [x] FC 27 facts checked against EA's [Gameplay Deep Dive](https://www.ea.com/games/ea-sports-fc/fc-27/news/pitch-notes-fc27-gameplay-deep-dive) (29 July 2026). Frostbite and HyperMotion are presented as series technology (since FIFA 17 and FIFA 22), since FC 27's notes don't mention them. The AI slide uses FC 27's real change: fewer auto-tackles in Competitive gameplay.
 - [ ] Rehearse with a timer at least twice. If you run long, cut the AI slide first.
 
 ## Likely questions
