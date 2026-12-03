@@ -27,6 +27,7 @@ class GaussianProcess:
         X2: numpy.ndarray of shape (n, 1)
         Returns: the covariance kernel matrix of shape (m, n)
         """
-        sqdist = (np.sum(X1 ** 2, axis=1).reshape(-1, 1) +
-                  np.sum(X2 ** 2, axis=1) - 2 * X1 @ X2.T)
+        sq1 = np.sum(X1 ** 2, axis=1).reshape(-1, 1)
+        sq2 = np.sum(X2 ** 2, axis=1)
+        sqdist = sq1 + sq2 - 2 * X1 @ X2.T
         return self.sigma_f ** 2 * np.exp(-0.5 / self.l ** 2 * sqdist)
