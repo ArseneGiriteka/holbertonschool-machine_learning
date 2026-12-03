@@ -61,10 +61,9 @@ class BayesianOptimization:
         """
         for _ in range(iterations):
             X_next, _ = self.acquisition()
-            sampled = np.any(self.gp.X == X_next)
-            self.gp.update(X_next, self.f(X_next))
-            if sampled:
+            if np.any(self.gp.X == X_next):
                 break
+            self.gp.update(X_next, self.f(X_next))
         if self.minimize:
             idx = np.argmin(self.gp.Y)
         else:
