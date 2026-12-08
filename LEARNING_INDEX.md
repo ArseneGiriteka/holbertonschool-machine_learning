@@ -1,6 +1,6 @@
 # Index d'apprentissage
 
-Une ligne par projet, dans l'ordre du cursus.
+Une ligne par projet, dans l'ordre du cursus. Le plan complet du parcours est dans [`learning/PLAN.md`](learning/PLAN.md), et les notes de chaque projet sont dans [`learning/`](learning/).
 
 ## Méthode (décidée le 2026-12-08)
 
@@ -14,7 +14,7 @@ Statuts : `à faire` · `en cours` · `terminé`
 
 | # | Projet | Artifact | Date | Statut |
 |---|--------|----------|------|--------|
-| 1 | [math/plotting](math/plotting/) | — | — | en cours |
+| 1 | [math/plotting](math/plotting/) · [notes](learning/01-plotting.md) | — | — | en cours |
 | 2 | [math/probability](math/probability/) | — | — | à faire |
 | 3 | [supervised_learning/classification](supervised_learning/classification/) | — | — | à faire |
 | 4 | [supervised_learning/optimization](supervised_learning/optimization/) | — | — | à faire |
