@@ -1,6 +1,14 @@
 # Index d'apprentissage
 
-Une ligne par projet, dans l'ordre du cursus. Chaque projet suit les mêmes étapes : explication à partir de mon code, quiz, puis un artifact construit à partir des objectifs d'apprentissage.
+Une ligne par projet, dans l'ordre du cursus.
+
+## Méthode (décidée le 2026-12-08)
+
+- **But** : compréhension réelle (le pourquoi, pas seulement le comment).
+- **Rythme** : je prédis d'abord. Claude montre un morceau de mon code et me demande ce qu'il fait ou pourquoi, avant d'expliquer. Tours courts, une question à la fois (skill `/learn`).
+- **Artifact** : un playground interactif par projet (curseurs et visuels sur les idées clés), avec un récapitulatif dans mes propres mots.
+- **Ordre** : celui du cursus.
+- **Reprise PC / cloud** : ce fichier est la source de vérité. Faire un `git pull` avant de reprendre, et mettre à jour la ligne du projet à la fin de chaque session.
 
 Statuts : `à faire` · `en cours` · `terminé`
 
@@ -25,5 +33,6 @@ Statuts : `à faire` · `en cours` · `terminé`
 | 17 | [math/bayesian_prob](math/bayesian_prob/) | — | — | à faire |
 | 18 | [unsupervised_learning/dimensionality_reduction](unsupervised_learning/dimensionality_reduction/) | — | — | à faire |
 | 19 | [unsupervised_learning/clustering](unsupervised_learning/clustering/) | — | — | à faire |
+| 20 | [unsupervised_learning/hyperparameter_tuning](unsupervised_learning/hyperparameter_tuning/) | — | — | à faire |
 
 Projets non traités ici parce que je les maîtrise déjà : math/linear_algebra, math/calculus.
