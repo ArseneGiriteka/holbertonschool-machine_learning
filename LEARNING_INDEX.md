@@ -8,13 +8,14 @@ Une ligne par projet, dans l'ordre du cursus. Le plan complet du parcours est da
 - **Rythme** : je prédis d'abord. Claude montre un morceau de mon code et me demande ce qu'il fait ou pourquoi, avant d'expliquer. Tours courts, une question à la fois (skill `/learn`).
 - **Artifact** : un playground interactif par projet (curseurs et visuels sur les idées clés), avec un récapitulatif dans mes propres mots.
 - **Ordre** : celui du cursus.
+- **Objectifs d'apprentissage** : je colle la liste officielle de l'intranet au début de chaque projet ; les notes et le playground sont organisés autour d'elle.
 - **Reprise PC / cloud** : ce fichier est la source de vérité. Faire un `git pull` avant de reprendre, et mettre à jour la ligne du projet à la fin de chaque session.
 
 Statuts : `à faire` · `en cours` · `terminé`
 
 | # | Projet | Artifact | Date | Statut |
 |---|--------|----------|------|--------|
-| 1 | [math/plotting](math/plotting/) · [notes](learning/01-plotting.md) | — | — | en cours |
+| 1 | [math/plotting](math/plotting/) · [notes](learning/01-plotting.md) | [Plotting Playground](https://claude.ai/artifact/DQ4HxeHmVEC9ssCjafZeUE) | — | en cours |
 | 2 | [math/probability](math/probability/) | — | — | à faire |
 | 3 | [supervised_learning/classification](supervised_learning/classification/) | — | — | à faire |
 | 4 | [supervised_learning/optimization](supervised_learning/optimization/) | — | — | à faire |

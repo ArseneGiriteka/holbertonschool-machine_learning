@@ -17,6 +17,9 @@ each project live next to this file, one file per project
 
 ## How every project runs
 
+0. **Learning objectives.** You paste the official list from the intranet
+   (only projects 16 and 17 have it in their README). The notes and the
+   playground are organised around it.
 1. **Warm-up prediction.** One question on the central idea, before any
    explanation, to find out where you stand.
 2. **Walk through your code.** File by file. For each one, you predict what a

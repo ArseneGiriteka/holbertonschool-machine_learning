@@ -2,7 +2,28 @@
 
 Code: [`math/plotting`](../math/plotting/) · Status and artifact link: [`LEARNING_INDEX.md`](../LEARNING_INDEX.md)
 
+Playground: https://claude.ai/artifact/DQ4HxeHmVEC9ssCjafZeUE (source: [`playgrounds/01-plotting.html`](playgrounds/01-plotting.html))
+
+## Learning objectives
+
+The official list for this project, and where each one is covered.
+
+| Objective | In these notes | In the playground |
+|-----------|----------------|-------------------|
+| What is a plot? | The one idea | Panel 1 |
+| What is a scatter plot? A line graph? A bar graph? A histogram? | The one idea; files 0, 1, 4, 6 | Panels 1, 2, 3, 4, 5 |
+| What is `matplotlib`? | Two ways to talk to matplotlib | The code box under each chart |
+| How to plot data with `matplotlib` | File by file | The code box under each chart |
+| How to label a plot | Files 1 to 4 | Panel 2 (labels switch) |
+| How to scale an axis | `2-change_scale.py` | Panel 3 (linear/log switch) |
+| How to plot multiple sets of data at the same time | `3-two.py`, `5-all_in_one.py` | Panel 3 |
+
 ## The one idea
+
+A plot turns numbers into positions and lengths so the eye can compare them.
+`matplotlib` is the Python library that draws them; `pyplot` (`plt`) is its
+everyday interface.
+
 
 A chart is an answer to a question about data. Choosing the chart type is
 choosing the question:
@@ -147,6 +168,10 @@ and the 90 to 100 bin with it.
 
 Bin width is a choice, and it changes the story: too wide hides the shape, too
 narrow shows noise.
+
+One thing the plot hides: with seed 5, one of the 50 grades is 104.5. It is
+above the last edge, and `hist` silently leaves out values outside the bins,
+so the chart shows 49 students.
 </details>
 
 Histogram vs bar chart: a histogram shows how *one continuous* measurement is

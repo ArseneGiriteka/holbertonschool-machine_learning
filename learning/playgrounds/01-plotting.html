@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plotting Playground</title>
+<meta name="claude:search" content="An interactive study page for the basics of plotting with matplotlib. The reader predicts what a chart will do, then moves a slider or switch to check: a covariance slider tilts a scatter cloud, a linear/log switch straightens exponential decay curves, a bin-width slider reshapes a histogram, and a switch breaks a stacked bar chart. Each panel shows the matching matplotlib line of code. Also a chart-type quiz and a recap box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of numbered panels; each panel is question -> control -> chart -> code -> folded explanation. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #171a1f;
+  --ink-2: #5b6370;
+  --line: #dde2e9;
+  --accent: #1d5fc4;
+  --accent-soft: #e6eefb;
+  --good: #0b7a2a;
+  --bad: #b3261e;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101216; --surface: #191919; --ink: #eef0f3; --ink-2: #a0a7b3; --line: #2e3238;
+    --accent: #7fb0f5; --accent-soft: #1d2a3d; --good: #5bd17c; --bad: #ff8a80;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101216; --surface: #191919; --ink: #eef0f3; --ink-2: #a0a7b3; --line: #2e3238;
+  --accent: #7fb0f5; --accent-soft: #1d2a3d; --good: #5bd17c; --bad: #ff8a80;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 24px; }
+h1 { font-family: var(--font-display); font-size: 2rem; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.25; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--ink-2); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.objective { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.predict { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 12px; border-radius: 0 6px 6px 0; }
+.predict b { color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.controls label { font-weight: 500; }
+input[type=range] { width: min(280px, 100%); accent-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; border: 0; background: transparent; color: var(--ink); padding: 6px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); font-weight: 600; }
+button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readout { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.readout strong { color: var(--ink); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { stroke: var(--ink-2); stroke-width: 1; }
+.tick { fill: var(--ink-2); font-size: 12px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.lab { fill: var(--ink); font-size: 13px; font-family: var(--font-body); }
+.ttl { fill: var(--ink); font-size: 14px; font-weight: 600; font-family: var(--font-body); }
+.note { fill: var(--ink-2); font-size: 12px; font-family: var(--font-body); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.swl { width: 22px; height: 0; border-top: 2px solid; display: inline-block; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font-size: .82rem; padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -130%); opacity: 0; transition: opacity .1s; font-variant-numeric: tabular-nums; z-index: 2; }
+pre { margin: 0; font-family: var(--font-mono); font-size: .86rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+pre mark { background: var(--accent-soft); color: var(--accent); font-weight: 500; border-radius: 3px; padding: 0 2px; }
+code { font-family: var(--font-mono); font-size: .9em; }
+details { border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details > div { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.quiz { display: flex; flex-direction: column; gap: 14px; }
+.q { display: flex; flex-direction: column; gap: 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts button { font: inherit; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.opts button.right { border-color: var(--good); color: var(--good); font-weight: 600; }
+.opts button.wrong { border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.fb { min-height: 1.5em; font-size: .92rem; color: var(--ink-2); }
+textarea { width: 100%; min-height: 120px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; resize: vertical; }
+.small { font-size: .88rem; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Plotting Playground</h1>
+    <p class="lede">Project 1, <code>math/plotting</code>. In each panel, read the question and commit to a guess. Then move the control and see if you were right. The explanation stays folded until you open it.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="h-quiz">
+    <div class="objective">Objectives: what is a plot, a scatter plot, a line graph, a bar graph, a histogram</div>
+    <h2 id="h-quiz">1. Which chart answers which question?</h2>
+    <p>A plot turns numbers into positions and lengths so the eye can compare them. The chart type decides which comparison is easy.</p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-scatter">
+    <div class="objective">Objectives: scatter plot, labelling a plot</div>
+    <h2 id="h-scatter">2. What the covariance does to a scatter cloud</h2>
+    <p>Your <code>1-scatter.py</code> draws height against weight. The slider changes the off-diagonal number of the covariance matrix, which is <code>8</code> in your code.</p>
+    <div class="predict"><b>Predict first.</b> What does the cloud look like at 0? At −8? At 14?</div>
+    <div class="controls">
+      <label for="cov">Covariance</label>
+      <input type="range" id="cov" min="-14" max="14" step="1" value="8">
+      <span class="readout">value <strong id="covv">8</strong> · correlation <strong id="corr">0.53</strong></span>
+    </div>
+    <div class="controls">
+      <label for="labels"><input type="checkbox" id="labels" checked> Show title and axis labels</label>
+    </div>
+    <div class="chart" id="c-scatter"></div>
+    <p class="small">1,000 simulated points, drawn the way your code draws them (your code uses 2,000).</p>
+    <pre id="code-scatter"></pre>
+    <details><summary>What to notice</summary><div>
+      <p>The two 15s say how spread out each variable is alone. The off-diagonal number says how much they move together. Divide it by the spreads and you get the correlation: 8 / √(15 × 15) ≈ 0.53.</p>
+      <p>At 0 the cloud is round: height tells you nothing about weight. A negative value tilts it downward. Near ±15 it becomes a thin line, because one variable nearly fixes the other. It cannot go past 15: that would be a correlation above 1.</p>
+      <p>Untick the labels. The picture is the same, but nobody can say what it shows. That is why every plot gets <code>xlabel</code>, <code>ylabel</code> and <code>title</code>.</p>
+    </div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="h-scale">
+    <div class="objective">Objectives: line graph, scaling an axis, plotting several data sets</div>
+    <h2 id="h-scale">3. What a log axis does to exponential decay</h2>
+    <p>Your <code>3-two.py</code> draws how much C-14 and Ra-226 is left over time. The dots mark each half-life of C-14 (every 5,730 years).</p>
+    <div class="predict"><b>Predict first.</b> On a log axis, what shape do the two curves take? And how far apart, vertically, will the dots be?</div>
+    <div class="controls">
+      <span>y-axis</span>
+      <div class="seg" role="group" aria-label="y-axis scale">
+        <button type="button" data-scale="linear" aria-pressed="true">Linear</button>
+        <button type="button" data-scale="log" aria-pressed="false">Log</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="swl" style="border-color:var(--s1);border-top-style:dashed"></i>C-14 (half-life 5,730 years)</span>
+      <span><i class="swl" style="border-color:var(--s2)"></i>Ra-226 (half-life 1,600 years)</span>
+    </div>
+    <div class="chart" id="c-scale"></div>
+    <pre id="code-scale"></pre>
+    <details><summary>What to notice</summary><div>
+      <p>Each half-life multiplies what is left by ½. On a linear axis the steps shrink: 1 → ½ is a big drop, ¼ → ⅛ a small one. On a log axis, equal <em>ratios</em> take equal distance, so every halving is the same step down and the curve becomes a straight line.</p>
+      <p>The slope of that line is the decay rate. Ra-226 decays faster, so its line is steeper. On the linear axis both curves crush against zero and you cannot compare them past 10,000 years; on the log axis you still can.</p>
+      <p>Two calls to <code>plot</code> on the same axes give two curves. <code>label=</code> plus <code>legend()</code> says which is which.</p>
+    </div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="h-hist">
+    <div class="objective">Objective: histogram</div>
+    <h2 id="h-hist">4. How bin width changes a histogram</h2>
+    <p>These are the 50 grades your <code>4-frequency.py</code> generates with seed 5. Your code uses bins 10 wide.</p>
+    <div class="predict"><b>Predict first.</b> What happens to the shape with bins 2 wide? 50 wide? And do the bars always add up to 50 students?</div>
+    <div class="controls">
+      <label for="bw">Bin width</label>
+      <input type="range" id="bw" min="0" max="5" step="1" value="2">
+      <span class="readout"><strong id="bwv">10</strong> wide · <strong id="nb">10</strong> bins · <strong id="shown">49</strong> of 50 students shown</span>
+    </div>
+    <div class="chart" id="c-hist"></div>
+    <pre id="code-hist"></pre>
+    <details><summary>What to notice</summary><div>
+      <p>Narrow bins show noise: many bars of height 0, 1 or 2 and no clear shape. Very wide bins hide everything: with 50-wide bins you only learn that most students scored above 50. Somewhere in between, the bell shape appears. Bin width is a choice you make, and it changes the story.</p>
+      <p>Only 49 students are shown. One grade is 104.5, above the last edge at 100, and <code>hist</code> silently leaves out anything outside the bins. Your original plot has the same gap.</p>
+      <p><code>bins=range(0, 110, 10)</code> lists the <em>edges</em>: 0, 10, …, 100. Eleven edges make ten bins. The stop is 110 because <code>range</code> excludes its stop value.</p>
+    </div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="h-bars">
+    <div class="objective">Objective: bar graph</div>
+    <h2 id="h-bars">5. What <code>bottom</code> does in a stacked bar chart</h2>
+    <p>Your <code>6-bars.py</code> stacks four fruits for three people. The switch removes the <code>bottom=bottom</code> argument.</p>
+    <div class="predict"><b>Predict first.</b> Without <code>bottom</code>, where does each bar start? What will Farrah's bar look like?</div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="bottom argument">
+        <button type="button" data-stack="1" aria-pressed="true">With bottom</button>
+        <button type="button" data-stack="0" aria-pressed="false">Without bottom</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--s1)"></i>apples</span>
+      <span><i class="sw" style="background:var(--s2)"></i>bananas</span>
+      <span><i class="sw" style="background:var(--s3)"></i>oranges</span>
+      <span><i class="sw" style="background:var(--s4)"></i>peaches</span>
+    </div>
+    <div class="chart" id="c-bars"></div>
+    <pre id="code-bars"></pre>
+    <details><summary>What to notice</summary><div>
+      <p>Without <code>bottom</code>, every bar starts at 0 and the later ones are painted over the earlier ones. Fred's 16 peaches cover his 14 apples, 16 bananas and 4 oranges completely. The height is now the largest single fruit, not the total.</p>
+      <p><code>bottom</code> is a running total per person. Each layer starts where the previous one ended, and <code>bottom += fruit[i]</code> moves the start up for the next layer.</p>
+      <p>The data has shape (4, 3): one row per fruit, one column per person. That is why the loop goes over fruits and each call draws three bars.</p>
+    </div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="h-recap">
+    <div class="objective">Close the project</div>
+    <h2 id="h-recap">6. Your recap</h2>
+    <p>Explain the project in your own words, as if to a classmate. Cover: when to use each chart, what a log axis shows, and why labels matter.</p>
+    <textarea id="recap" placeholder="A line chart is for…"></textarea>
+    <p class="small" id="recap-note">Saved in this browser only. Paste it into the chat to add it to your notes file.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var W = 640, H = 360, M = { l: 58, r: 30, t: 34, b: 46 };
+  var PW = W - M.l - M.r, PH = H - M.t - M.b;
+  function frame(host) {
+    host.querySelectorAll("svg").forEach(function (s) { s.remove(); });
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+    host.appendChild(svg);
+    var tip = host.querySelector(".tip");
+    if (!tip) { tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip); }
+    tip.style.opacity = 0;
+    return svg;
+  }
+  function hover(host, node, text) {
+    var tip = host.querySelector(".tip");
+    node.addEventListener("mousemove", function (ev) {
+      var r = host.getBoundingClientRect();
+      tip.textContent = text;
+      tip.style.left = (ev.clientX - r.left) + "px";
+      tip.style.top = (ev.clientY - r.top) + "px";
+      tip.style.opacity = 1;
+    });
+    node.addEventListener("mouseleave", function () { tip.style.opacity = 0; });
+  }
+  function axes(svg, o) {
+    // o: xTicks [{v,label}], yTicks, x(v), y(v), xlabel, ylabel, title
+    o.yTicks.forEach(function (t) {
+      var y = o.y(t.v);
+      svg.appendChild(el("line", { class: "grid", x1: M.l, x2: M.l + PW, y1: y, y2: y }));
+      svg.appendChild(el("text", { class: "tick", x: M.l - 8, y: y + 4, "text-anchor": "end" }, t.label));
+    });
+    o.xTicks.forEach(function (t) {
+      var x = o.x(t.v);
+      svg.appendChild(el("line", { class: "axis", x1: x, x2: x, y1: M.t + PH, y2: M.t + PH + 4 }));
+      svg.appendChild(el("text", { class: "tick", x: x, y: M.t + PH + 18, "text-anchor": "middle" }, t.label));
+    });
+    svg.appendChild(el("line", { class: "axis", x1: M.l, x2: M.l + PW, y1: M.t + PH, y2: M.t + PH }));
+    if (o.xlabel) svg.appendChild(el("text", { class: "lab", x: M.l + PW / 2, y: H - 6, "text-anchor": "middle" }, o.xlabel));
+    if (o.ylabel) svg.appendChild(el("text", { class: "lab", x: 14, y: M.t + PH / 2, "text-anchor": "middle", transform: "rotate(-90 14 " + (M.t + PH / 2) + ")" }, o.ylabel));
+    if (o.title) svg.appendChild(el("text", { class: "ttl", x: M.l + PW / 2, y: 18, "text-anchor": "middle" }, o.title));
+  }
+  function lin(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  /* ---------- 1. quiz ---------- */
+  var TYPES = ["Line", "Scatter", "Histogram", "Bar"];
+  var QS = [
+    { q: "How did the average temperature change month by month over one year?", a: "Line", why: "One value follows another in order. A line shows the change between neighbours." },
+    { q: "Are the height and the weight of 2,000 men related?", a: "Scatter", why: "Two measurements per person. Each person is a dot, and the shape of the cloud shows the relation." },
+    { q: "How are the grades of 50 students spread out?", a: "Histogram", why: "One continuous measurement. You count how many fall in each range." },
+    { q: "How much fruit does each of three people have, and of which kind?", a: "Bar", why: "Separate categories (people), each with a total made of parts. A stacked bar shows both." }
+  ];
+  var quiz = document.getElementById("quiz");
+  QS.forEach(function (item, i) {
+    var q = document.createElement("div"); q.className = "q";
+    var p = document.createElement("p"); p.textContent = (i + 1) + ". " + item.q; q.appendChild(p);
+    var opts = document.createElement("div"); opts.className = "opts";
+    var fb = document.createElement("div"); fb.className = "fb"; fb.setAttribute("aria-live", "polite");
+    TYPES.forEach(function (t) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = t;
+      b.addEventListener("click", function () {
+        if (t === item.a) { b.className = "right"; fb.textContent = "Yes. " + item.why; }
+        else { b.className = "wrong"; fb.textContent = "Not the best fit. What kind of data is it: ordered values, pairs, one measurement, or categories?"; }
+      });
+      opts.appendChild(b);
+    });
+    q.appendChild(opts); q.appendChild(fb); quiz.appendChild(q);
+  });
+
+  /* ---------- 2. scatter ---------- */
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rnd = rng(5), Z1 = [], Z2 = [];
+  for (var i = 0; i < 1000; i++) {
+    var u = Math.max(rnd(), 1e-9), v = rnd(), r = Math.sqrt(-2 * Math.log(u));
+    Z1.push(r * Math.cos(2 * Math.PI * v)); Z2.push(r * Math.sin(2 * Math.PI * v));
+  }
+  var hostS = document.getElementById("c-scatter"), covIn = document.getElementById("cov"), labIn = document.getElementById("labels");
+  function drawScatter() {
+    var c = +covIn.value, show = labIn.checked;
+    document.getElementById("covv").textContent = c;
+    document.getElementById("corr").textContent = (c / 15).toFixed(2);
+    var svg = frame(hostS);
+    svg.setAttribute("aria-label", "Scatter plot of height against weight with covariance " + c);
+    var x = lin(55, 83, M.l, M.l + PW), y = lin(164, 196, M.t + PH, M.t);
+    axes(svg, {
+      x: x, y: y,
+      xTicks: [55, 60, 65, 70, 75, 80].map(function (v) { return { v: v, label: show ? v : "" }; }),
+      yTicks: [165, 170, 175, 180, 185, 190, 195].map(function (v) { return { v: v, label: show ? v : "" }; }),
+      xlabel: show ? "Height (in)" : "", ylabel: show ? "Weight (lbs)" : "", title: show ? "Men's Height vs Weight" : ""
+    });
+    var s = Math.sqrt(15), a = c / s, b = Math.sqrt(Math.max(15 - c * c / 15, 0));
+    var g = el("g", { fill: "var(--s1)", "fill-opacity": 0.5 });
+    for (var i = 0; i < 1000; i++) {
+      var px = 69 + s * Z1[i], py = 180 + a * Z1[i] + b * Z2[i];
+      if (px < 55 || px > 83 || py < 164 || py > 196) continue;
+      g.appendChild(el("circle", { cx: x(px).toFixed(1), cy: y(py).toFixed(1), r: 2.4 }));
+    }
+    svg.appendChild(g);
+    document.getElementById("code-scatter").innerHTML =
+      "mean = [69, 0]\ncov = [[15, <mark>" + c + "</mark>], [<mark>" + c + "</mark>, 15]]\nx, y = np.random.multivariate_normal(mean, cov, 2000).T\ny += 180\nplt.scatter(x, y, c=\"m\")" +
+      (show ? "\n<mark>plt.xlabel(\"Height (in)\")\nplt.ylabel(\"Weight (lbs)\")\nplt.title(\"Men's Height vs Weight\")</mark>" : "");
+  }
+  covIn.addEventListener("input", drawScatter); labIn.addEventListener("change", drawScatter);
+
+  /* ---------- 3. scale ---------- */
+  var hostL = document.getElementById("c-scale"), scale = "linear";
+  function drawScale() {
+    var svg = frame(hostL), log = scale === "log";
+    svg.setAttribute("aria-label", "Line chart of the fraction remaining of C-14 and Ra-226 over 20,000 years, " + scale + " y-axis");
+    var x = lin(0, 20000, M.l, M.l + PW);
+    var y = log ? function (v) { return lin(-4, 0, M.t + PH, M.t)(Math.log10(v)); } : lin(0, 1, M.t + PH, M.t);
+    axes(svg, {
+      x: x, y: y,
+      xTicks: [0, 5000, 10000, 15000, 20000].map(function (v) { return { v: v, label: fmt(v) }; }),
+      yTicks: log ? [1, 0.1, 0.01, 0.001, 0.0001].map(function (v) { return { v: v, label: String(v) }; })
+                  : [0, 0.25, 0.5, 0.75, 1].map(function (v) { return { v: v, label: String(v) }; }),
+      xlabel: "Time (years)", ylabel: "Fraction Remaining", title: "Exponential Decay of Radioactive Elements"
+    });
+    function f(t) { return function (v) { return Math.pow(0.5, v / t); }; }
+    [[5730, "var(--s1)", "6 5", "C-14"], [1600, "var(--s2)", "", "Ra-226"]].forEach(function (s) {
+      var d = "", fn = f(s[0]);
+      for (var v = 0; v <= 20000; v += 250) d += (v ? "L" : "M") + x(v).toFixed(1) + " " + y(fn(v)).toFixed(1);
+      var a = { d: d, fill: "none", stroke: s[1], "stroke-width": 2, "stroke-linejoin": "round" };
+      if (s[2]) a["stroke-dasharray"] = s[2];
+      svg.appendChild(el("path", a));
+      for (var v2 = 0; v2 <= 20000; v2 += 1000) {
+        var hit = el("circle", { cx: x(v2), cy: y(fn(v2)), r: 9, fill: "transparent" });
+        hover(hostL, hit, s[3] + " · " + fmt(v2) + " years · " + fn(v2).toPrecision(2) + " left");
+        svg.appendChild(hit);
+      }
+    });
+    ["1", "½", "¼", "⅛"].forEach(function (lab, k) {
+      var hx = x(5730 * k), hy = y(Math.pow(0.5, k));
+      svg.appendChild(el("circle", { cx: hx, cy: hy, r: 4.5, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }));
+      svg.appendChild(el("text", { class: "lab", x: hx + 9, y: hy - 7 }, lab));
+    });
+    document.getElementById("code-scale").innerHTML =
+      "plt.plot(x, y1, \"r--\", label=\"C-14\")\nplt.plot(x, y2, \"g-\", label=\"Ra-226\")\n" +
+      (log ? "<mark>plt.yscale(\"log\")</mark>\n" : "") + "plt.legend()";
+  }
+  document.querySelectorAll("[data-scale]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      scale = b.dataset.scale;
+      document.querySelectorAll("[data-scale]").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+      drawScale();
+    });
+  });
+
+  /* ---------- 4. histogram ---------- */
+  var GRADES = [74.6, 63.0, 104.5, 64.2, 69.6, 91.7, 54.4, 59.1, 70.8, 63.1, 50.1, 64.9, 62.6, 77.1, 43.0, 57.5, 85.3, 95.9, 45.3, 77.7, 53.3, 55.1, 54.9, 61.7, 82.9, 78.7, 68.9, 62.6, 68.0, 66.4, 79.9, 58.5, 67.9, 66.5, 67.2, 71.7, 71.0, 88.0, 66.7, 91.4, 63.4, 60.8, 69.5, 73.3, 72.0, 87.4, 85.1, 75.4, 63.0, 66.5];
+  var WIDTHS = [2, 5, 10, 20, 25, 50], hostH = document.getElementById("c-hist"), bwIn = document.getElementById("bw");
+  function drawHist() {
+    var w = WIDTHS[+bwIn.value], n = 100 / w, counts = [], shown = 0;
+    for (var i = 0; i < n; i++) counts.push(0);
+    GRADES.forEach(function (g) { if (g < 0 || g > 100) return; var k = Math.min(Math.floor(g / w), n - 1); counts[k]++; shown++; });
+    document.getElementById("bwv").textContent = w;
+    document.getElementById("nb").textContent = n;
+    document.getElementById("shown").textContent = shown;
+    var max = Math.max.apply(null, counts), step = max <= 8 ? 2 : max <= 20 ? 5 : 10, top = Math.ceil(max / step) * step;
+    var svg = frame(hostH);
+    svg.setAttribute("aria-label", "Histogram of 50 grades with bins " + w + " wide");
+    var x = lin(0, 100, M.l, M.l + PW), y = lin(0, top, M.t + PH, M.t), yt = [];
+    for (var v = 0; v <= top; v += step) yt.push({ v: v, label: String(v) });
+    axes(svg, {
+      x: x, y: y, yTicks: yt,
+      xTicks: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (v) { return { v: v, label: String(v) }; }),
+      xlabel: "Grades", ylabel: "Number of Students", title: "Project A"
+    });
+    counts.forEach(function (c, k) {
+      var x0 = x(k * w), x1 = x((k + 1) * w), gap = (x1 - x0) > 6 ? 2 : 1;
+      if (c > 0) svg.appendChild(el("rect", { x: x0 + gap / 2, y: y(c), width: x1 - x0 - gap, height: y(0) - y(c), fill: "var(--s1)", rx: 2 }));
+      var hit = el("rect", { x: x0, y: M.t, width: x1 - x0, height: PH, fill: "transparent" });
+      hover(hostH, hit, "Grades " + (k * w) + " to " + ((k + 1) * w) + " · " + c + (c === 1 ? " student" : " students"));
+      svg.appendChild(hit);
+    });
+    document.getElementById("code-hist").innerHTML =
+      "plt.hist(student_grades, bins=<mark>range(0, " + (100 + w) + ", " + w + ")</mark>, edgecolor=\"black\")";
+  }
+  bwIn.addEventListener("input", drawHist);
+
+  /* ---------- 5. stacked bars ---------- */
+  var FRUIT = [[3, 14, 15], [6, 16, 9], [8, 4, 7], [16, 16, 7]], NAMES = ["apples", "bananas", "oranges", "peaches"], PEOPLE = ["Farrah", "Fred", "Felicia"];
+  var COLS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"], hostB = document.getElementById("c-bars"), stacked = true;
+  function drawBars() {
+    var svg = frame(hostB);
+    svg.setAttribute("aria-label", stacked ? "Stacked bar chart of fruit per person" : "Bar chart where every fruit starts at zero and bars cover each other");
+    var x = lin(-0.5, 2.5, M.l, M.l + PW), y = lin(0, 80, M.t + PH, M.t), bw = (x(1) - x(0)) * 0.5;
+    axes(svg, {
+      x: x, y: y,
+      xTicks: PEOPLE.map(function (p, i) { return { v: i, label: p }; }),
+      yTicks: [0, 10, 20, 30, 40, 50, 60, 70, 80].map(function (v) { return { v: v, label: String(v) }; }),
+      ylabel: "Quantity of Fruit", title: "Number of Fruit per Person"
+    });
+    var bottom = [0, 0, 0];
+    FRUIT.forEach(function (row, f) {
+      row.forEach(function (q, p) {
+        var y0 = y(bottom[p]), y1 = y(bottom[p] + q), h = Math.max(y0 - y1 - (stacked ? 2 : 0), 1);
+        var rect = el("rect", { x: x(p) - bw / 2, y: y1, width: bw, height: h, fill: COLS[f], rx: 2 });
+        hover(hostB, rect, PEOPLE[p] + " · " + q + " " + NAMES[f]);
+        svg.appendChild(rect);
+        if (stacked) bottom[p] += q;
+      });
+    });
+    PEOPLE.forEach(function (name, p) {
+      var total = FRUIT.reduce(function (s, row) { return s + row[p]; }, 0);
+      var seen = stacked ? total : Math.max.apply(null, FRUIT.map(function (row) { return row[p]; }));
+      svg.appendChild(el("text", { class: "note", x: x(p), y: y(seen) - 7, "text-anchor": "middle" },
+        stacked ? "total " + total : "looks like " + seen + ", total is " + total));
+    });
+    document.getElementById("code-bars").innerHTML =
+      "bottom = np.zeros(3)\nfor i in range(4):\n    plt.bar(x, fruit[i], width=0.5, color=colors[i],\n            label=fruits[i]" +
+      (stacked ? ", <mark>bottom=bottom</mark>)\n    <mark>bottom += fruit[i]</mark>" : ")");
+  }
+  document.querySelectorAll("[data-stack]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      stacked = b.dataset.stack === "1";
+      document.querySelectorAll("[data-stack]").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+      drawBars();
+    });
+  });
+
+  /* ---------- 6. recap ---------- */
+  var recap = document.getElementById("recap"), KEY = "plotting-playground-recap";
+  try { recap.value = localStorage.getItem(KEY) || ""; } catch (e) { document.getElementById("recap-note").textContent = "This browser will not keep the text. Paste it into the chat to add it to your notes file."; }
+  recap.addEventListener("input", function () { try { localStorage.setItem(KEY, recap.value); } catch (e) {} });
+
+  drawScatter(); drawScale(); drawHist(); drawBars();
+})();
+</script>
+</body>
+</html>
